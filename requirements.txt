@@ -1,0 +1,44 @@
+# ============================================================================
+# KAG — full dependency set (host / FastAPI API).
+# Ingestion runs in-process; there are no separate worker containers.
+# ============================================================================
+
+# ── Web API ─────────────────────────────────────────────────────────────────
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+jinja2>=3.1
+python-dotenv>=1.0
+
+# ── Redis (app KV store) ─────────────────────────────────────────────────────
+redis>=5.0,<6
+
+# ── Cost accounting (model-aware token pricing) ──────────────────────────────
+tokencost>=0.1.10
+
+# ── Storage backends ─────────────────────────────────────────────────────────
+neo4j>=5.14
+asyncpg>=0.29
+# Lexical / BM25 arm (optional — app degrades to dense+graph if unavailable)
+opensearch-py>=2.4,<3
+
+# ── Core / numeric ────────────────────────────────────────────────────────────
+numpy>=1.26
+tiktoken>=0.6
+tqdm>=4.66
+pydantic>=2.6
+pydantic-settings>=2.2
+
+# ── LLM providers ──────────────────────────────────────────────────────────────
+langgraph>=0.2
+langchain-core>=0.3
+langchain-google-genai>=2.0
+langchain-openai>=0.2
+langchain-anthropic>=0.2
+google-genai>=0.3
+google-auth>=2.29
+
+# ── File parsing for /upload/files (PDF/DOCX/PPTX/HTML) — host API only ───────
+# PDFs use fast PyMuPDF text extraction; docling handles DOCX/PPTX/HTML.
+pymupdf>=1.24
+docling>=2.0

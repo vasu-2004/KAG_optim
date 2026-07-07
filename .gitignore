@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+
+# Ingestion metrics report (default INGESTION_METRICS_FILE location)
+ingestion_metrics.log

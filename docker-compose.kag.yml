@@ -1,0 +1,78 @@
+services:
+  kag-redis:
+    image: redis:7-alpine
+    container_name: kag-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - kag-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  kag-neo4j:
+    image: neo4j:5
+    container_name: kag-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: ${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD:-neo4j_password}
+    volumes:
+      - kag-neo4j-data:/data
+    healthcheck:
+      test: ["CMD", "neo4j", "status"]
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+  kag-postgres:
+    image: pgvector/pgvector:pg16
+    container_name: kag-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-postgres}
+      POSTGRES_DB: ${PG_DATABASE:-kag2}
+    volumes:
+      - kag-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres}"]
+      interval: 5s
+      retries: 5
+
+  # Lexical / BM25 arm for hybrid retrieval. Single-node, security disabled for
+  # local dev. The app degrades gracefully (dense+graph only) if this is absent.
+  kag-opensearch:
+    image: opensearchproject/opensearch:2.13.0
+    container_name: kag-opensearch
+    ports:
+      - "9200:9200"
+    environment:
+      discovery.type: single-node
+      bootstrap.memory_lock: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - kag-opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  kag-redis-data:
+  kag-neo4j-data:
+  kag-pg-data:
+  kag-opensearch-data:
